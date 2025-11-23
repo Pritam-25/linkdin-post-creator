@@ -1,0 +1,69 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: pgvector-db
+    environment:
+      POSTGRES_USER: langchain
+      POSTGRES_PASSWORD: langchain
+      POSTGRES_DB: langchain
+    ports:
+      - "6024:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "langchain"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./server
+    container_name: api-service
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./server/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://langchain:langchain@db:5432/langchain
+      EMBEDDINGS_BACKEND: google
+      COLLECTION_NAME: linkedin_docs
+    ports:
+      - "4000:8000"
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./server:/app
+
+  worker:
+    build: ./server
+    container_name: worker-service
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./server/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://langchain:langchain@db:5432/langchain
+      EMBEDDINGS_BACKEND: google
+      COLLECTION_NAME: linkedin_docs
+    command: python worker.py
+    volumes:
+      - ./server:/app
+
+  client:
+    build: ./client
+    container_name: nextjs-client
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    command: pnpm dev
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+
+volumes:
+  pgdata:

@@ -1,0 +1,24 @@
+[project]
+name = "server"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.121.2",
+    "langchain>=0.2.0",
+    "langchain-community>=0.4.1",
+    "langchain-google-genai==3.1.0",
+    "langchain-openai==1.0.3",
+    "openai>=1.53.0",
+    "pytube>=15.0.0",
+    "uvicorn>=0.38.0",
+    "youtube-transcript-api>=1.2.3",
+    "python-dotenv>=1.0.1",
+    "langchain-postgres>=0.0.10",
+    "psycopg[binary]>=3.2.0",
+    "python-multipart>=0.0.9",
+    "aiofiles>=23.2.1",
+    "langchain-text-splitters>=0.2.0",
+    "pypdf>=5.0.0",
+]
